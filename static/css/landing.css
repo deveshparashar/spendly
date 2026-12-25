@@ -53,6 +53,9 @@
 }
 
 .lp-btn {
+    border: 0;
+    font-family: var(--font-body);
+    cursor: pointer;
     padding: 0.85rem 2.25rem;
     background: var(--ink);
     color: #fff;
@@ -136,3 +139,36 @@
     .lp-subtitle br { display: none; }
     .lp-stats { grid-template-columns: 1fr; }
 }
+
+/* Video modal */
+.lp-modal {
+    width: min(880px, calc(100% - 2rem));
+    margin: auto;
+    padding: 0;
+    border: 0;
+    border-radius: 14px;
+    background: var(--ink);
+}
+
+.lp-modal::backdrop { background: rgba(15, 15, 15, 0.7); }
+
+.lp-modal-box { padding: 0.5rem 0.75rem 0.75rem; text-align: right; }
+
+.lp-modal-close {
+    background: none;
+    border: 0;
+    color: #fff;
+    font-size: 1.75rem;
+    line-height: 1;
+    padding: 0 0.25rem 0.4rem;
+    cursor: pointer;
+}
+
+.lp-modal-video {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border: 0;
+}
+
+body:has(.lp-modal[open]) { overflow: hidden; }
