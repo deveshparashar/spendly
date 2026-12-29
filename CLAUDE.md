@@ -22,7 +22,7 @@ templates/*.html       each page extends base.html
   ▼
 static/css, static/js  style.css and main.js on every page; landing.css on "/" only
 
-database/db.py         SQLite layer (expense_tracker.db); app.py initializes it on startup
+database/db.py         SQLite layer (spendly.db); app.py initializes it on startup
 ```
 
 - **Request flow today:** routes take no input and pass no context to templates. Data is written only at startup, when `app.py` calls `init_db()` and `seed_db()`; no route reads it yet.
@@ -71,7 +71,7 @@ venv/Scripts/python.exe -m pytest path/to/test_file.py::test_name
 Much of the app is deliberately unimplemented. Build only the step you are asked for.
 
 - The landing, register, login, terms and privacy routes render templates. Logout, profile and add/edit/delete expense return "coming in Step N" strings.
-- Step 1 is done. `database/db.py` provides `get_db()` (rows by column name, foreign keys on; the caller closes the connection), `init_db()` (creates `users` and `expenses`) and `seed_db()` (adds `demo@spendly.com` / `demo123` and 8 sample expenses when `users` is empty). The database file is `expense_tracker.db` (gitignored).
+- Step 1 is done. `database/db.py` provides `get_db()` (rows by column name, foreign keys on; the caller closes the connection), `init_db()` (creates `users` and `expenses`) and `seed_db()` (adds `demo@spendly.com` / `demo123` and 8 sample expenses when `users` is empty). The database file is `spendly.db` (gitignored).
 - Importing `app` creates and seeds that file, so tests must set `database.db.DB_PATH` to a temporary path before importing it.
 - Expense categories are Food, Transport, Bills, Health, Entertainment, Shopping and Other. The schema does not enforce them.
 - `login.html` and `register.html` already POST to `/login` and `/register` and display an `error` variable, but both routes accept only GET, so submitting returns 405.

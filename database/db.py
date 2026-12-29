@@ -8,7 +8,7 @@ from werkzeug.security import generate_password_hash
 
 DB_PATH = os.path.join(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-    "expense_tracker.db",
+    "spendly.db",
 )
 
 # (amount, category, day of month, description)
