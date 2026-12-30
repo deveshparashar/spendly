@@ -1,8 +1,12 @@
-from flask import Flask, render_template
+import sqlite3
 
-from database.db import get_db, init_db, seed_db
+from flask import Flask, flash, redirect, render_template, request, url_for
+
+from database.db import create_user, get_db, init_db, seed_db
 
 app = Flask(__name__)
+# Development key only; replace with a secret value before deploying.
+app.secret_key = "spendly-dev-secret-key"
 
 with app.app_context():
     init_db()
@@ -18,9 +22,33 @@ def landing():
     return render_template("landing.html")
 
 
-@app.route("/register")
+@app.route("/register", methods=["GET", "POST"])
 def register():
-    return render_template("register.html")
+    if request.method == "GET":
+        return render_template("register.html")
+
+    name = request.form.get("name", "").strip()
+    email = request.form.get("email", "").strip().lower()
+    password = request.form.get("password", "")
+    confirm_password = request.form.get("confirm_password", "")
+
+    if not all((name, email, password, confirm_password)):
+        error = "All fields are required"
+    elif len(password) < 8:
+        error = "Password must be at least 8 characters"
+    elif password != confirm_password:
+        error = "Passwords do not match"
+    else:
+        try:
+            create_user(name, email, password)
+        except sqlite3.IntegrityError:
+            error = "Email already registered"
+        else:
+            flash("Account created. Please sign in.", "success")
+            return redirect(url_for("login"))
+
+    flash(error, "error")
+    return render_template("register.html", name=name, email=email), 400
 
 
 @app.route("/login")
