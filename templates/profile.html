@@ -1,5 +1,18 @@
 {% extends "base.html" %}
 
+{# Lucide icons (lucide.dev, ISC licence), inlined so no script is loaded #}
+{% macro icon(name) -%}
+{%- set shapes = {
+    "wallet": '<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>',
+    "credit-card": '<rect width="20" height="14" x="2" y="5" rx="2"/><path d="M2 10h20"/>',
+    "tag": '<path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><path d="M7.5 7.5h.01"/>',
+    "calendar": '<path d="M8 2v4M16 2v4M3 10h18"/><rect width="18" height="18" x="3" y="4" rx="2"/>',
+    "clock": '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+    "pie-chart": '<path d="M21 12c.552 0 1.005-.449.95-.998a10 10 0 0 0-8.953-8.951c-.55-.055-.998.398-.998.95v8a1 1 0 0 0 1 1z"/><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/>'
+} -%}
+<svg class="profile-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{{ shapes[name]|safe }}</svg>
+{%- endmacro %}
+
 {% block title %}Profile — Spendly{% endblock %}
 
 {% block head %}
@@ -7,41 +20,44 @@
 {% endblock %}
 
 {% block content %}
-<div class="profile-page">
-
-    <section class="profile-card profile-user">
+<header class="profile-header">
+    <div class="profile-wrap profile-identity">
         <div class="profile-avatar" aria-hidden="true">{{ user.initials }}</div>
-        <div>
+        <div class="profile-who">
             <h1 class="profile-name">{{ user.name }}</h1>
-            <p class="profile-meta">{{ user.email }}</p>
-            <p class="profile-meta">Member since {{ user.member_since }}</p>
+            <p class="profile-email">{{ user.email }}</p>
         </div>
-    </section>
+        <p class="profile-since">{{ icon("calendar") }}Member since {{ user.member_since }}</p>
+    </div>
+</header>
+
+<div class="profile-wrap profile-body">
 
     <section class="profile-stats" aria-label="Spending summary">
-        <div class="profile-card">
-            <p class="profile-label">Total spent</p>
+        <div class="profile-card profile-stat profile-stat--total">
+            <p class="profile-label">{{ icon("wallet") }}Total spent</p>
             <p class="profile-value">₹{{ "{:,.2f}".format(stats.total_spent) }}</p>
         </div>
-        <div class="profile-card">
-            <p class="profile-label">Transactions</p>
+        <div class="profile-card profile-stat">
+            <p class="profile-label">{{ icon("credit-card") }}Transactions</p>
             <p class="profile-value">{{ stats.transaction_count }}</p>
         </div>
-        <div class="profile-card">
-            <p class="profile-label">Top category</p>
-            <p class="profile-value">{{ stats.top_category }}</p>
+        <div class="profile-card profile-stat">
+            <p class="profile-label">{{ icon("tag") }}Top category</p>
+            <p class="profile-value category--{{ stats.top_category|lower }}">
+                <span class="profile-dot" aria-hidden="true"></span>{{ stats.top_category }}
+            </p>
         </div>
     </section>
 
     <div class="profile-columns">
 
         <section class="profile-card">
-            <h2 class="profile-heading">Transaction history</h2>
+            <h2 class="profile-heading">{{ icon("clock") }}Transaction history</h2>
             <div class="profile-table-wrap">
                 <table class="profile-table">
                     <thead>
                         <tr>
-                            <th scope="col">Date</th>
                             <th scope="col">Description</th>
                             <th scope="col">Category</th>
                             <th scope="col" class="profile-amount">Amount</th>
@@ -50,10 +66,14 @@
                     <tbody>
                         {% for t in transactions %}
                         <tr>
-                            <td class="profile-date">{{ t.date }}</td>
-                            <td>{{ t.description }}</td>
                             <td>
-                                <span class="category-badge category-badge--{{ t.category|lower }}">{{ t.category }}</span>
+                                <span class="profile-description">{{ t.description }}</span>
+                                <span class="profile-date">{{ t.date }}</span>
+                            </td>
+                            <td>
+                                <span class="category-badge category--{{ t.category|lower }}">
+                                    <span class="profile-dot" aria-hidden="true"></span>{{ t.category }}
+                                </span>
                             </td>
                             <td class="profile-amount">₹{{ "{:,.2f}".format(t.amount) }}</td>
                         </tr>
@@ -64,16 +84,21 @@
         </section>
 
         <section class="profile-card">
-            <h2 class="profile-heading">By category</h2>
+            <h2 class="profile-heading">{{ icon("pie-chart") }}Where it goes</h2>
             <ul class="profile-breakdown">
                 {% for c in categories %}
-                <li>
+                <li class="category--{{ c.name|lower }}">
                     <div class="profile-breakdown-row">
-                        <span>{{ c.name }}</span>
+                        <span class="profile-breakdown-name">
+                            <span class="profile-dot" aria-hidden="true"></span>{{ c.name }}
+                        </span>
                         <span class="profile-breakdown-total">₹{{ "{:,.2f}".format(c.total) }}</span>
                     </div>
-                    <progress class="profile-bar" value="{{ c.percent }}" max="100"
-                              aria-label="{{ c.name }} share of spending">{{ c.percent }}%</progress>
+                    <div class="profile-bar-row">
+                        <progress class="profile-bar" value="{{ c.percent }}" max="100"
+                                  aria-label="{{ c.name }} share of spending">{{ c.percent }}%</progress>
+                        <span class="profile-percent">{{ c.percent }}%</span>
+                    </div>
                 </li>
                 {% endfor %}
             </ul>

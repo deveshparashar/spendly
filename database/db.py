@@ -95,6 +95,18 @@ def get_user_by_email(email):
         conn.close()
 
 
+def get_user_by_id(user_id):
+    """Return the user row for an id, or None if there is none."""
+    conn = get_db()
+    try:
+        return conn.execute(
+            "SELECT name, email, created_at FROM users WHERE id = ?",
+            (user_id,),
+        ).fetchone()
+    finally:
+        conn.close()
+
+
 def seed_db():
     """Insert a demo user and sample expenses into an empty database."""
     conn = get_db()

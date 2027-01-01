@@ -1,4 +1,5 @@
 import sqlite3
+from datetime import datetime
 
 from flask import (
     Flask,
@@ -15,6 +16,7 @@ from database.db import (
     create_user,
     get_db,
     get_user_by_email,
+    get_user_by_id,
     init_db,
     seed_db,
 )
@@ -106,13 +108,21 @@ def profile():
     if not session.get("user_id"):
         return redirect(url_for("login"))
 
-    # Static data for the Step 4 layout; Step 5 replaces it with queries.
+    account = get_user_by_id(session["user_id"])
+    if account is None:
+        # The session outlived its account, e.g. the database was recreated.
+        session.clear()
+        return redirect(url_for("login"))
+
+    joined = datetime.fromisoformat(account["created_at"])
     user = {
-        "name": "Demo User",
-        "email": "demo@spendly.com",
-        "initials": "DU",
-        "member_since": "December 2026",
+        "name": account["name"],
+        "email": account["email"],
+        "initials": "".join(w[0] for w in account["name"].split()[:2]).upper(),
+        "member_since": joined.strftime("%B %Y"),
     }
+
+    # Spending figures are still static sample data until Step 5.
     stats = {
         "total_spent": 6550.0,
         "transaction_count": 8,
