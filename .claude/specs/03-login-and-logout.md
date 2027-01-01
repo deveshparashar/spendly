@@ -1,67 +1,54 @@
-# Spec: Login and Logout
+# Spec: Profile Page
 
 ## Overview
-Let registered users sign in and out. `GET /login` already renders the form, but submitting it returns 405, and `/logout` is a stub. This step checks the submitted email and password against the stored hash, remembers the user in Flask's signed session cookie, and clears it on logout. The navbar changes to match. Every later logged-in feature (profile and expenses) depends on this session.
+This feature replaces the `/profile` stub with a fully designed profile page showing static, hardcoded data. The goal is to establish the complete UI layout — user info card, transaction history table, summary stats, and category breakdown — before any real database queries are wired up in Step 5. Building the UI first lets the team validate the design in isolation and ensures the templates are ready for the backend-connection step.
 
 ## Depends on
-- Step 1: database setup (`users` table, `get_db()`)
-- Step 2: registration (`create_user()`, `app.secret_key`, flash messages)
+- Step 1: Database setup (schema must exist)
+- Step 2: Registration (user accounts must be creatable)
+- Step 3: Login + Logout (session must be set; `/profile` must be a protected route)
 
 ## Routes
-- `GET /login` — render the sign-in form (existing) — public
-- `POST /login` — verify credentials, start the session, redirect to `/` — public
-- `GET /logout` — clear the session, redirect to `/login` (replaces the stub) — public, harmless when signed out
-
-A signed-in user who opens `/login` or `/register` is redirected to `/`.
+- GET /profile — render the profile page — logged-in only (redirect to /login if not authenticated)
 
 ## Database changes
-No database changes. `users` in `database/db.py` already has `email` and `password_hash`.
-
-New function in `database/db.py`:
-- `get_user_by_email(email)` — returns the matching row or `None`. Closes its connection.
+No database changes. The existing `users` and `expenses` tables are sufficient.
 
 ## Templates
-- **Create:** none
-- **Modify:**
-  - `templates/login.html` — use `url_for('login')` for the form action; show errors as flashed `error` messages, as `register.html` does, replacing the `error` variable; keep the entered email after a failed attempt
-  - `templates/base.html` — when signed in, replace "Sign in" and "Get started" with the user's name and a "Sign out" link
+- Create: `templates/profile.html` — full profile page extending `base.html`; contains four sections:
+  1. **User info card** — avatar initials, name, email, member-since date (all hardcoded)
+  2. **Summary stats row** — total spent, number of transactions, top category (hardcoded)
+  3. **Transaction history table** — list of recent expenses with date, description, category badge, amount (hardcoded rows)
+  4. **Category breakdown** — per-category totals displayed as a simple list or progress-bar rows (hardcoded)
 
 ## Files to change
-- `app.py`
-- `database/db.py`
-- `templates/login.html`
-- `templates/base.html`
+- `app.py` — replace the `/profile` stub with a real view function that:
+  - Redirects unauthenticated users to `/login`
+  - Passes hardcoded context variables to `profile.html`
 
 ## Files to create
-None.
+- `templates/profile.html`
 
 ## New dependencies
-No new dependencies. Uses Flask's `session` and `werkzeug.security.check_password_hash`.
+No new dependencies.
 
 ## Rules for implementation
-- No SQLAlchemy or ORMs
-- Parameterised queries only
-- Passwords hashed with werkzeug; verify with `check_password_hash`
+- No SQLAlchemy or ORMs — use raw sqlite3 via `get_db()` if any DB call is ever needed
+- Parameterised queries only — never string-format SQL
+- Passwords hashed with werkzeug (no changes to auth in this step)
 - Use CSS variables — never hardcode hex values
 - All templates extend `base.html`
-- DB logic lives in `database/db.py`, not in the route
-- Internal links and redirects use `url_for()`
-- Trim and lowercase the email before lookup; do not alter the password
-- Empty fields re-render the form with status 400
-- Unknown email and wrong password show the same message, "Invalid email or password", with status 401
-- Never put the password back into the form
-- Call `session.clear()` before storing `user_id` and `user_name` in the session
-- Do not restrict or implement the profile or expense routes; those are later steps
+- No inline styles
+- Authentication guard: check `session.get("user_id")`; if absent, `redirect(url_for("login"))`
+- All data passed to the template must be hardcoded Python dicts/lists in `app.py` — no DB queries in this step
+- Category badges must use a CSS class, not inline colour styles
 
 ## Definition of done
-- [ ] Signing in as `demo@spendly.com` / `demo123` redirects to `/`
-- [ ] A newly registered account can sign in
-- [ ] The email works in any letter case
-- [ ] A wrong password and an unknown email show the same error
-- [ ] Empty fields show an error
-- [ ] After a failed attempt, the email stays filled in and the password is empty
-- [ ] While signed in, the navbar shows the user's name and "Sign out"
-- [ ] While signed in, `/login` and `/register` redirect to `/`
-- [ ] "Sign out" returns to `/login` and the navbar shows "Sign in" again
-- [ ] Opening `/logout` while signed out redirects to `/login` without an error
-- [ ] Submitting the sign-in form no longer returns 405
+- [ ] Visiting `/profile` without being logged in redirects to `/login`
+- [ ] Visiting `/profile` while logged in returns HTTP 200
+- [ ] The page displays a user info card with a name and email
+- [ ] The page displays at least three summary stat values (e.g. total spent, transaction count, top category)
+- [ ] The page displays a transaction history table with at least three hardcoded rows
+- [ ] The page displays a category breakdown section with at least three categories
+- [ ] The navbar shows the logged-in state (username + logout link)
+- [ ] No hex colour values appear in `profile.html` — only CSS variables
