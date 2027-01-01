@@ -88,7 +88,7 @@ def login():
             session.clear()
             session["user_id"] = user["id"]
             session["user_name"] = user["name"]
-            return redirect(url_for("landing"))
+            return redirect(url_for("profile"))
         error, status = "Invalid email or password", 401
 
     flash(error, "error")
@@ -99,6 +99,60 @@ def login():
 def logout():
     session.clear()
     return redirect(url_for("login"))
+
+
+@app.route("/profile")
+def profile():
+    if not session.get("user_id"):
+        return redirect(url_for("login"))
+
+    # Static data for the Step 4 layout; Step 5 replaces it with queries.
+    user = {
+        "name": "Demo User",
+        "email": "demo@spendly.com",
+        "initials": "DU",
+        "member_since": "December 2026",
+    }
+    stats = {
+        "total_spent": 6550.0,
+        "transaction_count": 8,
+        "top_category": "Shopping",
+    }
+    transactions = [
+        {"date": "27 Dec 2026", "description": "Groceries",
+         "category": "Food", "amount": 780.0},
+        {"date": "23 Dec 2026", "description": "Gift wrapping",
+         "category": "Other", "amount": 300.0},
+        {"date": "19 Dec 2026", "description": "New shoes",
+         "category": "Shopping", "amount": 2200.0},
+        {"date": "15 Dec 2026", "description": "Movie tickets",
+         "category": "Entertainment", "amount": 450.0},
+        {"date": "11 Dec 2026", "description": "Pharmacy",
+         "category": "Health", "amount": 600.0},
+        {"date": "7 Dec 2026", "description": "Electricity bill",
+         "category": "Bills", "amount": 1850.0},
+        {"date": "4 Dec 2026", "description": "Auto fare",
+         "category": "Transport", "amount": 120.0},
+        {"date": "2 Dec 2026", "description": "Lunch at cafe",
+         "category": "Food", "amount": 250.0},
+    ]
+    categories = [
+        {"name": "Shopping", "total": 2200.0, "percent": 34},
+        {"name": "Bills", "total": 1850.0, "percent": 28},
+        {"name": "Food", "total": 1030.0, "percent": 16},
+        {"name": "Health", "total": 600.0, "percent": 9},
+        {"name": "Entertainment", "total": 450.0, "percent": 7},
+        {"name": "Other", "total": 300.0, "percent": 5},
+        {"name": "Transport", "total": 120.0, "percent": 2},
+    ]
+
+    return render_template(
+        "profile.html",
+        user=user,
+        stats=stats,
+        transactions=transactions,
+        categories=categories,
+    )
 
 
 @app.route("/terms")
@@ -114,11 +168,6 @@ def privacy():
 # ------------------------------------------------------------------ #
 # Placeholder routes — students will implement these                  #
 # ------------------------------------------------------------------ #
-
-@app.route("/profile")
-def profile():
-    return "Profile page — coming in Step 4"
-
 
 @app.route("/expenses/add")
 def add_expense():
