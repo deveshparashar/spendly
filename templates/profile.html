@@ -92,12 +92,12 @@
                         <span class="profile-breakdown-name">
                             <span class="profile-dot" aria-hidden="true"></span>{{ c.name }}
                         </span>
-                        <span class="profile-breakdown-total">₹{{ "{:,.2f}".format(c.total) }}</span>
+                        <span class="profile-breakdown-total">₹{{ "{:,.2f}".format(c.amount) }}</span>
                     </div>
                     <div class="profile-bar-row">
-                        <progress class="profile-bar" value="{{ c.percent }}" max="100"
-                                  aria-label="{{ c.name }} share of spending">{{ c.percent }}%</progress>
-                        <span class="profile-percent">{{ c.percent }}%</span>
+                        <progress class="profile-bar" value="{{ c.pct }}" max="100"
+                                  aria-label="{{ c.name }} share of spending">{{ c.pct }}%</progress>
+                        <span class="profile-percent">{{ c.pct }}%</span>
                     </div>
                 </li>
                 {% endfor %}
