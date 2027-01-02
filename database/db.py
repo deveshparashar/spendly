@@ -13,14 +13,14 @@ DB_PATH = os.path.join(
 
 # (amount, category, day of month, description)
 SAMPLE_EXPENSES = [
-    (250.0, "Food", 2, "Lunch at cafe"),
-    (120.0, "Transport", 4, "Auto fare"),
-    (1850.0, "Bills", 7, "Electricity bill"),
-    (600.0, "Health", 11, "Pharmacy"),
-    (450.0, "Entertainment", 15, "Movie tickets"),
-    (2200.0, "Shopping", 19, "New shoes"),
-    (300.0, "Other", 23, "Gift wrapping"),
-    (780.0, "Food", 27, "Groceries"),
+    (42.50, "Food", 2, "Lunch at cafe"),
+    (30.00, "Transport", 4, "Auto fare"),
+    (120.00, "Bills", 7, "Electricity bill"),
+    (35.00, "Health", 11, "Pharmacy"),
+    (25.00, "Entertainment", 15, "Movie tickets"),
+    (55.00, "Shopping", 19, "New shoes"),
+    (15.00, "Other", 23, "Gift wrapping"),
+    (23.74, "Food", 27, "Groceries"),
 ]
 
 
@@ -90,18 +90,6 @@ def get_user_by_email(email):
         return conn.execute(
             "SELECT id, name, password_hash FROM users WHERE email = ?",
             (email,),
-        ).fetchone()
-    finally:
-        conn.close()
-
-
-def get_user_by_id(user_id):
-    """Return the user row for an id, or None if there is none."""
-    conn = get_db()
-    try:
-        return conn.execute(
-            "SELECT name, email, created_at FROM users WHERE id = ?",
-            (user_id,),
         ).fetchone()
     finally:
         conn.close()

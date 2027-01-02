@@ -1,5 +1,4 @@
 import sqlite3
-from datetime import datetime
 
 from flask import (
     Flask,
@@ -16,9 +15,14 @@ from database.db import (
     create_user,
     get_db,
     get_user_by_email,
-    get_user_by_id,
     init_db,
     seed_db,
+)
+from database.queries import (
+    get_category_breakdown,
+    get_recent_transactions,
+    get_summary_stats,
+    get_user_by_id,
 )
 
 app = Flask(__name__)
@@ -114,47 +118,14 @@ def profile():
         session.clear()
         return redirect(url_for("login"))
 
-    joined = datetime.fromisoformat(account["created_at"])
     user = {
-        "name": account["name"],
-        "email": account["email"],
+        **account,
         "initials": "".join(w[0] for w in account["name"].split()[:2]).upper(),
-        "member_since": joined.strftime("%B %Y"),
     }
 
-    # Spending figures are still static sample data until Step 5.
-    stats = {
-        "total_spent": 6550.0,
-        "transaction_count": 8,
-        "top_category": "Shopping",
-    }
-    transactions = [
-        {"date": "27 Dec 2026", "description": "Groceries",
-         "category": "Food", "amount": 780.0},
-        {"date": "23 Dec 2026", "description": "Gift wrapping",
-         "category": "Other", "amount": 300.0},
-        {"date": "19 Dec 2026", "description": "New shoes",
-         "category": "Shopping", "amount": 2200.0},
-        {"date": "15 Dec 2026", "description": "Movie tickets",
-         "category": "Entertainment", "amount": 450.0},
-        {"date": "11 Dec 2026", "description": "Pharmacy",
-         "category": "Health", "amount": 600.0},
-        {"date": "7 Dec 2026", "description": "Electricity bill",
-         "category": "Bills", "amount": 1850.0},
-        {"date": "4 Dec 2026", "description": "Auto fare",
-         "category": "Transport", "amount": 120.0},
-        {"date": "2 Dec 2026", "description": "Lunch at cafe",
-         "category": "Food", "amount": 250.0},
-    ]
-    categories = [
-        {"name": "Shopping", "total": 2200.0, "percent": 34},
-        {"name": "Bills", "total": 1850.0, "percent": 28},
-        {"name": "Food", "total": 1030.0, "percent": 16},
-        {"name": "Health", "total": 600.0, "percent": 9},
-        {"name": "Entertainment", "total": 450.0, "percent": 7},
-        {"name": "Other", "total": 300.0, "percent": 5},
-        {"name": "Transport", "total": 120.0, "percent": 2},
-    ]
+    stats = get_summary_stats(session["user_id"])
+    transactions = get_recent_transactions(session["user_id"])
+    categories = get_category_breakdown(session["user_id"])
 
     return render_template(
         "profile.html",
